@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Real Estate Analyzer</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface2: #f8f9fb;
+    --border: #e8ebf0;
+    --border2: #d0d5de;
+    --text-primary: #111827;
+    --text-secondary: #6b7280;
+    --text-tertiary: #9ca3af;
+    --green: #16a34a;
+    --green-light: #dcfce7;
+    --green-border: #86efac;
+    --green-chart: #22c55e;
+    --red: #dc2626;
+    --red-light: #fee2e2;
+    --red-border: #fca5a5;
+    --red-chart: #ef4444;
+    --amber: #d97706;
+    --amber-light: #fef3c7;
+    --amber-border: #fcd34d;
+    --blue: #2563eb;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 24px 20px 40px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ─── TOP NAV ─── */
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.3px;
+  }
+  .nav-logo-icon {
+    width: 32px; height: 32px;
+    background: var(--green);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+    font-size: 16px;
+  }
+  .nav-date {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--text-secondary);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 10px;
+  }
+
+  /* ─── PAGE HEADER ─── */
+  .page-header {
+    margin-bottom: 20px;
+  }
+  .page-title {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--text-primary);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .page-title-link {
+    width: 28px; height: 28px;
+    background: var(--border);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: var(--text-secondary);
+  }
+  .page-sub {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+  }
+
+  /* ─── LAYOUT ─── */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+  .mb12 { margin-bottom: 12px; }
+  .mb20 { margin-bottom: 20px; }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .card-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .card-title i { font-size: 14px; }
+
+  /* ─── CASH TOGGLE ─── */
+  .toggle-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 18px;
+    display: flex; align-items: center; gap: 12px;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.15s;
+    margin-bottom: 12px;
+  }
+  .toggle-card:hover { border-color: var(--green); }
+  .toggle-card input[type=checkbox] {
+    width: 18px; height: 18px;
+    cursor: pointer; accent-color: var(--green); flex-shrink: 0;
+  }
+  .toggle-card-label {
+    font-size: 14px; font-weight: 500; color: var(--text-primary);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .toggle-card-sub { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
+  .cash-pill {
+    display: none; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 500;
+    padding: 2px 8px; border-radius: 20px;
+    background: var(--green-light); color: var(--green);
+  }
+
+  /* ─── FORM FIELDS ─── */
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 11px; font-weight: 500; color: var(--text-secondary); }
+  .input-wrap { position: relative; display: flex; align-items: center; }
+  .input-wrap .pfx, .input-wrap .sfx {
+    position: absolute; font-size: 12px; color: var(--text-secondary);
+    pointer-events: none; z-index: 1;
+  }
+  .input-wrap .pfx { left: 10px; }
+  .input-wrap .sfx { right: 10px; }
+  .input-wrap input {
+    width: 100%; height: 34px;
+    padding: 0 28px;
+    font-size: 13px; font-weight: 500;
+    color: var(--text-primary);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+    -moz-appearance: textfield;
+  }
+  .input-wrap input::-webkit-outer-spin-button,
+  .input-wrap input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .input-wrap input:focus {
+    border-color: var(--green);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(22,163,74,0.1);
+  }
+  .input-wrap.no-pfx input { padding-left: 10px; }
+  .input-disabled { opacity: 0.38; pointer-events: none; }
+
+  /* ─── VERDICT BANNER ─── */
+  .verdict {
+    border-radius: var(--radius-lg);
+    padding: 14px 18px;
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 12px;
+    border: 1px solid;
+  }
+  .verdict i { font-size: 22px; flex-shrink: 0; }
+  .verdict-text { font-size: 14px; font-weight: 600; }
+  .verdict-sub { font-size: 12px; margin-top: 2px; opacity: 0.85; }
+  .verdict.good-v { background: var(--green-light); border-color: var(--green-border); }
+  .verdict.good-v i, .verdict.good-v .verdict-text, .verdict.good-v .verdict-sub { color: var(--green); }
+  .verdict.bad-v { background: var(--red-light); border-color: var(--red-border); }
+  .verdict.bad-v i, .verdict.bad-v .verdict-text, .verdict.bad-v .verdict-sub { color: var(--red); }
+  .verdict.warn-v { background: var(--amber-light); border-color: var(--amber-border); }
+  .verdict.warn-v i, .verdict.warn-v .verdict-text, .verdict.warn-v .verdict-sub { color: var(--amber); }
+
+  /* ─── METRIC TILES ─── */
+  .metric {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+  }
+  .metric::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--border);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    transition: background 0.2s;
+  }
+  .metric.green-accent::before { background: var(--green-chart); }
+  .metric.red-accent::before { background: var(--red-chart); }
+  .metric-label {
+    font-size: 11px; font-weight: 500;
+    color: var(--text-secondary);
+    display: flex; align-items: center; gap: 5px;
+    margin-bottom: 6px;
+  }
+  .metric-label i { font-size: 13px; }
+  .metric-val { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+  .metric-sub { font-size: 11px; color: var(--text-tertiary); margin-top: 3px; }
+  .good { color: var(--green); }
+  .bad { color: var(--red); }
+  .warn { color: var(--amber); }
+
+  /* ─── BREAKDOWN LIST ─── */
+  .breakdown-row {
+    display: flex; justify-content: space-between;
+    font-size: 12px; padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .breakdown-row:last-child { border-bottom: none; font-weight: 600; font-size: 13px; }
+  .breakdown-row span:first-child { color: var(--text-secondary); }
+
+  /* ─── BIG CASH FLOW CARDS ─── */
+  .cashflow-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+    display: flex; align-items: flex-start; gap: 14px;
+  }
+  .cashflow-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .cashflow-icon.green { background: var(--green-light); color: var(--green); }
+  .cashflow-icon.red { background: var(--red-light); color: var(--red); }
+  .cashflow-label { font-size: 11px; font-weight: 500; color: var(--text-secondary); margin-bottom: 4px; }
+  .cashflow-val { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+  .cashflow-sub { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
+
+  /* ─── CHART ─── */
+  .chart-wrap { position: relative; width: 100%; height: 190px; margin-top: 10px; }
+
+  /* ─── SEPARATOR ─── */
+  .sep { height: 1px; background: var(--border); margin: 4px 0 12px; }
+
+  @media(max-width:640px) {
+    .grid2, .grid3, .grid4 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo">
+    <div class="nav-logo-icon"><i class="ti ti-building-estate"></i></div>
+    PropAnalyzer
+  </div>
+  <div class="nav-date" style="margin-left:auto"><i class="ti ti-calendar" style="font-size:13px"></i> Single-property analysis</div>
+</nav>
+
+<!-- PAGE HEADER -->
+<div class="page-header mb20">
+  <div class="page-title">
+    Overview
+    <span class="page-title-link"><i class="ti ti-link" style="font-size:12px"></i></span>
+  </div>
+  <div class="page-sub">Fill in your property details to calculate rental yield and cash flow.</div>
+</div>
+
+<!-- CASH TOGGLE -->
+<label class="toggle-card" for="cashToggle">
+  <input type="checkbox" id="cashToggle">
+  <div>
+    <div class="toggle-card-label">
+      <i class="ti ti-cash-banknote" style="font-size:15px"></i>
+      Paid in full with cash
+      <span class="cash-pill" id="cashBadge"><i class="ti ti-check" style="font-size:10px"></i> No mortgage</span>
+    </div>
+    <div class="toggle-card-sub">Check this if you purchased the property outright — no loan or mortgage.</div>
+  </div>
+</label>
+
+<!-- INPUTS ROW -->
+<div class="grid2 mb12">
+  <div class="card">
+    <div class="card-title"><i class="ti ti-home-dollar"></i> Property details</div>
+    <div class="grid2" style="gap:10px">
+      <div class="field">
+        <label>Purchase price</label>
+        <div class="input-wrap"><span class="pfx">$</span><input type="number" id="price" value="450000" min="0" step="1000"></div>
+      </div>
+      <div class="field" id="downField">
+        <label>Down payment</label>
+        <div class="input-wrap"><span class="sfx">%</span><input type="number" id="down" value="20" min="0" max="100" step="1"></div>
+      </div>
+      <div class="field" id="rateField">
+        <label>Interest rate</label>
+        <div class="input-wrap"><span class="sfx">%</span><input type="number" id="rate" value="7.0" min="0" max="20" step="0.1"></div>
+      </div>
+      <div class="field" id="termField">
+        <label>Loan term (years)</label>
+        <div class="input-wrap no-pfx"><input type="number" id="term" value="30" min="1" max="30" step="1"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><i class="ti ti-currency-dollar"></i> Rental income</div>
+    <div class="field mb12">
+      <label>Monthly rent</label>
+      <div class="input-wrap"><span class="pfx">$</span><input type="number" id="rent" value="2800" min="0" step="50"></div>
+    </div>
+    <div class="grid2" style="gap:10px">
+      <div class="field">
+        <label>Vacancy rate</label>
+        <div class="input-wrap"><span class="sfx">%</span><input type="number" id="vacancy" value="5" min="0" max="100" step="1"></div>
+      </div>
+      <div class="field">
+        <label>Other income / mo</label>
+        <div class="input-wrap"><span class="pfx">$</span><input type="number" id="other" value="0" min="0" step="10"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EXPENSES -->
+<div class="card mb12">
+  <div class="card-title"><i class="ti ti-receipt"></i> Annual expenses</div>
+  <div class="grid3" style="gap:10px">
+    <div class="field">
+      <label>Property tax (annual)</label>
+      <div class="input-wrap"><span class="pfx">$</span><input type="number" id="tax" value="5400" min="0" step="100"></div>
+    </div>
+    <div class="field">
+      <label>HOA fees (monthly)</label>
+      <div class="input-wrap"><span class="pfx">$</span><input type="number" id="hoa" value="0" min="0" step="10"></div>
+    </div>
+    <div class="field">
+      <label>Insurance (annual)</label>
+      <div class="input-wrap"><span class="pfx">$</span><input type="number" id="insurance" value="1800" min="0" step="100"></div>
+    </div>
+    <div class="field">
+      <label>Mgmt fee (% of rent)</label>
+      <div class="input-wrap"><span class="sfx">%</span><input type="number" id="mgmt" value="8" min="0" max="30" step="0.5"></div>
+    </div>
+    <div class="field">
+      <label>Maintenance (annual)</label>
+      <div class="input-wrap"><span class="pfx">$</span><input type="number" id="maint" value="2000" min="0" step="100"></div>
+    </div>
+    <div class="field">
+      <label>Other expenses (annual)</label>
+      <div class="input-wrap"><span class="pfx">$</span><input type="number" id="misc" value="0" min="0" step="100"></div>
+    </div>
+  </div>
+</div>
+
+<!-- VERDICT -->
+<div id="verdict" class="verdict good-v mb12">
+  <i class="ti ti-circle-check" id="verdict-icon"></i>
+  <div>
+    <div class="verdict-text" id="verdict-text">Strong investment</div>
+    <div class="verdict-sub" id="verdict-sub">This property generates positive cash flow with a strong yield.</div>
+  </div>
+</div>
+
+<!-- 4 METRICS -->
+<div class="grid4 mb12">
+  <div class="metric" id="tile-gross">
+    <div class="metric-label"><i class="ti ti-trending-up"></i> Gross yield</div>
+    <div class="metric-val" id="m-gross">—</div>
+    <div class="metric-sub">Annual rent ÷ price</div>
+  </div>
+  <div class="metric" id="tile-net">
+    <div class="metric-label"><i class="ti ti-chart-pie"></i> Net yield</div>
+    <div class="metric-val" id="m-net">—</div>
+    <div class="metric-sub">NOI ÷ price</div>
+  </div>
+  <div class="metric" id="tile-cap">
+    <div class="metric-label"><i class="ti ti-building"></i> Cap rate</div>
+    <div class="metric-val" id="m-cap">—</div>
+    <div class="metric-sub">NOI ÷ market value</div>
+  </div>
+  <div class="metric" id="tile-coc">
+    <div class="metric-label"><i class="ti ti-coin"></i> Cash-on-cash</div>
+    <div class="metric-val" id="m-coc">—</div>
+    <div class="metric-sub" id="coc-sub">Annual CF ÷ cash invested</div>
+  </div>
+</div>
+
+<!-- BREAKDOWN + CHART -->
+<div class="grid2 mb12">
+  <div class="card">
+    <div class="card-title"><i class="ti ti-arrows-split"></i> Annual breakdown</div>
+    <div id="breakdown"></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-chart-bar"></i> Income vs expenses</div>
+    <div class="chart-wrap"><canvas id="barChart" role="img" aria-label="Bar chart comparing annual income to expenses"></canvas></div>
+  </div>
+</div>
+
+<!-- CASH FLOW SUMMARY -->
+<div class="grid2">
+  <div class="cashflow-card">
+    <div class="cashflow-icon green" id="mcf-icon"><i class="ti ti-calendar-stats"></i></div>
+    <div>
+      <div class="cashflow-label">Monthly cash flow</div>
+      <div class="cashflow-val" id="m-mcf">—</div>
+      <div class="cashflow-sub">After all expenses &amp; mortgage</div>
+    </div>
+  </div>
+  <div class="cashflow-card">
+    <div class="cashflow-icon green" id="acf-icon"><i class="ti ti-wallet"></i></div>
+    <div>
+      <div class="cashflow-label">Annual cash flow</div>
+      <div class="cashflow-val" id="m-acf">—</div>
+      <div class="cashflow-sub">Total yearly profit / loss</div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+let chart;
+const $ = id => document.getElementById(id);
+const fmt = (n,d=2) => n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtD = n => (n<0?'-$':'$')+fmt(Math.abs(n),0);
+const fmtP = n => fmt(n,2)+'%';
+
+function mortgage(price,downPct,annualRate,years){
+  const principal=price*(1-downPct/100);
+  if(annualRate===0) return principal/(years*12);
+  const r=annualRate/100/12,n=years*12;
+  return principal*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
+}
+
+function colorClass(val,thresholds){
+  if(val>=thresholds[1]) return 'good';
+  if(val>=thresholds[0]) return 'warn';
+  return 'bad';
+}
+
+function updateLoanFields(){
+  const isCash = $('cashToggle').checked;
+  ['downField','rateField','termField'].forEach(id => $(id).classList.toggle('input-disabled', isCash));
+  $('cashBadge').style.display = isCash ? 'inline-flex' : 'none';
+}
+
+function setAccent(tileId, cls){
+  const el = $(tileId);
+  el.classList.remove('green-accent','red-accent');
+  if(cls==='good') el.classList.add('green-accent');
+  else if(cls==='bad') el.classList.add('red-accent');
+}
+
+function calc(){
+  const isCash = $('cashToggle').checked;
+  const price = +$('price').value||0;
+  const down = isCash ? 100 : (+$('down').value||0);
+  const rate = +$('rate').value||0;
+  const term = +$('term').value||30;
+  const rent = +$('rent').value||0;
+  const vacancy = +$('vacancy').value||0;
+  const other = +$('other').value||0;
+  const tax = +$('tax').value||0;
+  const hoa = +$('hoa').value||0;
+  const insurance = +$('insurance').value||0;
+  const mgmt = +$('mgmt').value||0;
+  const maint = +$('maint').value||0;
+  const misc = +$('misc').value||0;
+
+  const effRent = rent*(1-vacancy/100)+other;
+  const annualIncome = effRent*12;
+  const annualHoa = hoa*12;
+  const mgmtFee = effRent*12*mgmt/100;
+  const totalExpenses = tax+annualHoa+insurance+mgmtFee+maint+misc;
+  const noi = annualIncome-totalExpenses;
+  const annualMortgage = isCash ? 0 : mortgage(price,down,rate,term)*12;
+  const annualCF = noi-annualMortgage;
+  const moCF = annualCF/12;
+  const grossYield = price>0?(annualIncome/price)*100:0;
+  const netYield = price>0?(noi/price)*100:0;
+  const capRate = price>0?(noi/price)*100:0;
+  const coc = price>0?(annualCF/price)*100:0;
+
+  const gc = colorClass(grossYield,[5,7]);
+  const nc = colorClass(netYield,[3,5]);
+  const cc = colorClass(capRate,[4,6]);
+  const cocc = colorClass(coc,[4,8]);
+
+  $('m-gross').textContent=fmtP(grossYield); $('m-gross').className='metric-val '+gc;
+  $('m-net').textContent=fmtP(netYield); $('m-net').className='metric-val '+nc;
+  $('m-cap').textContent=fmtP(capRate); $('m-cap').className='metric-val '+cc;
+  $('m-coc').textContent=fmtP(coc); $('m-coc').className='metric-val '+cocc;
+  $('coc-sub').textContent = isCash ? 'NOI ÷ full purchase price' : 'Annual CF ÷ cash invested';
+
+  setAccent('tile-gross',gc); setAccent('tile-net',nc);
+  setAccent('tile-cap',cc); setAccent('tile-coc',cocc);
+
+  const moCFEl=$('m-mcf');
+  moCFEl.textContent=fmtD(moCF)+'/mo';
+  moCFEl.className='cashflow-val '+(moCF>=0?'good':'bad');
+  $('mcf-icon').className='cashflow-icon '+(moCF>=0?'green':'red');
+
+  const aCFEl=$('m-acf');
+  aCFEl.textContent=fmtD(annualCF)+'/yr';
+  aCFEl.className='cashflow-val '+(annualCF>=0?'good':'bad');
+  $('acf-icon').className='cashflow-icon '+(annualCF>=0?'green':'red');
+
+  const mortgageRow = isCash ? '' :
+    `<div class="breakdown-row"><span>Mortgage (P+I)</span><span>-${fmtD(annualMortgage)}</span></div>`;
+  $('breakdown').innerHTML=[
+    ['Effective rental income', fmtD(annualIncome)],
+    ['Property tax', '-'+fmtD(tax)],
+    ['HOA fees', '-'+fmtD(annualHoa)],
+    ['Insurance', '-'+fmtD(insurance)],
+    ['Property mgmt fee', '-'+fmtD(mgmtFee)],
+    ['Maintenance', '-'+fmtD(maint)],
+    ['Other expenses', '-'+fmtD(misc)],
+    ['— Net operating income', fmtD(noi)],
+  ].map(([l,v])=>`<div class="breakdown-row"><span>${l}</span><span>${v}</span></div>`).join('')
+   + mortgageRow
+   + `<div class="breakdown-row"><span>Annual cash flow</span><span>${fmtD(annualCF)}</span></div>`;
+
+  const v=$('verdict'), vText=$('verdict-text'), vSub=$('verdict-sub'), vIcon=$('verdict-icon');
+  v.className='verdict mb12 ';
+  if(moCF>=200&&netYield>=5){
+    v.className+='good-v'; vIcon.className='ti ti-circle-check';
+    vText.textContent='Strong investment';
+    vSub.textContent=`Positive cash flow of ${fmtD(moCF)}/mo with a ${fmtP(netYield)} net yield.`;
+  } else if(moCF>=0&&netYield>=3){
+    v.className+='warn-v'; vIcon.className='ti ti-alert-circle';
+    vText.textContent='Decent — room to improve';
+    vSub.textContent='Breakeven or modest cash flow. Consider negotiating price or raising rent.';
+  } else {
+    v.className+='bad-v'; vIcon.className='ti ti-circle-x';
+    vText.textContent='Negative cash flow';
+    vSub.textContent=`Losing ${fmtD(Math.abs(moCF))}/mo. Review expenses or renegotiate terms.`;
+  }
+
+  const totalExp = totalExpenses+annualMortgage;
+  const GREEN = '#22c55e', RED = '#ef4444';
+  if(!chart){
+    chart=new Chart($('barChart'),{
+      type:'bar',
+      data:{
+        labels:['Income','Total expenses'],
+        datasets:[{
+          data:[annualIncome,totalExp],
+          backgroundColor:[GREEN,RED],
+          borderRadius:8, borderSkipped:false,
+          hoverBackgroundColor:['#16a34a','#dc2626']
+        }]
+      },
+      options:{
+        responsive:true, maintainAspectRatio:false,
+        plugins:{
+          legend:{display:false},
+          tooltip:{
+            backgroundColor:'#111827', titleColor:'#f9fafb', bodyColor:'#d1d5db',
+            padding:10, cornerRadius:8, displayColors:false,
+            callbacks:{label:ctx=>fmtD(ctx.raw)}
+          }
+        },
+        scales:{
+          y:{
+            ticks:{callback:v=>fmtD(v),font:{size:11},color:'#9ca3af'},
+            grid:{color:'rgba(0,0,0,0.05)'},
+            border:{display:false}
+          },
+          x:{
+            grid:{display:false},
+            ticks:{font:{size:11, weight:'500'},color:'#6b7280'},
+            border:{display:false}
+          }
+        }
+      }
+    });
+  } else {
+    chart.data.datasets[0].data=[annualIncome,totalExp];
+    chart.update();
+  }
+}
+
+$('cashToggle').addEventListener('change',()=>{updateLoanFields();calc();});
+document.querySelectorAll('input:not(#cashToggle)').forEach(el=>el.addEventListener('input',calc));
+calc();
+</script>
+</body>
+</html>
